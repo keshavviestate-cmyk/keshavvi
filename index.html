@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Keshavvi Estate | Property, Employee & HR App</title>
+  <link rel="stylesheet" href="../style.css">
+  
+</head>
+<body>
+
+  <!-- ================= 1. LOGIN & ADD EMPLOYEE SCREEN ================= -->
+  <div id="loginView">
+    <div class="login-box">
+      <img src="logo.jpg" alt="Keshavvi & A1 Estate" onerror="this.style.display='none'">
+      <h2>KESHAVVI & A1 ESTATE</h2>
+      <div class="tag">TRUST • GROWTH • FUTURE</div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabClientBtn" onclick="switchLoginRole('CLIENT')">👤 Client</button>
+        <button type="button" class="role-tab" id="tabEmpBtn" onclick="switchLoginRole('EMPLOYEE')">🪪 Employee</button>
+        <button type="button" class="role-tab" id="tabAddEmpBtn" onclick="switchLoginRole('ADD_EMP')">➕ Add Staff</button>
+        <button type="button" class="role-tab" id="tabHrBtn" onclick="switchLoginRole('HR')">🛡️ Senior/HR</button>
+      </div>
+
+      <!-- TAB A: CLIENT LOGIN (Phone OR Gmail - No OTP) -->
+      <form id="formClient" onsubmit="loginClient(event)">
+        <input type="text" id="cName" placeholder="Apna Poora Naam *" required>
+        <select id="cMethod" onchange="toggleClientInput()">
+          <option value="phone">Phone Number se Login karein</option>
+          <option value="email">Gmail Address se Login karein</option>
+        </select>
+        <input type="tel" id="cPhone" maxlength="10" pattern="[0-9]{10}" placeholder="10-Digit Mobile Number *" required>
+        <input type="email" id="cEmail" placeholder="Apna Gmail Address *" style="display:none;">
+        <button type="submit" class="btn">ENTER PROPERTY PORTAL →</button>
+      </form>
+
+      <!-- TAB B: EMPLOYEE LOGIN -->
+      <form id="formEmployee" style="display:none;" onsubmit="loginEmployee(event)">
+        <input type="text" id="empIdInput" placeholder="Employee ID (e.g., EMP-101) *" required>
+        <input type="password" id="empPassInput" placeholder="Password *" required>
+        <button type="submit" class="btn">EMPLOYEE LOGIN →</button>
+      </form>
+
+      <!-- TAB C: DIRECT ADD NEW EMPLOYEE (VISIBLE RIGHT ON FRONT SCREEN) -->
+      <form id="formAddEmpFront" style="display:none;" onsubmit="registerEmployeeFront(event)">
+        <p style="font-size:0.78rem; color:#0a4932; font-weight:bold; margin-bottom:6px;">
+          Naye Employee ki ID & Salary Banayein:
+        </p>
+        <input type="text" id="frontEmpName" placeholder="Employee Poora Naam *" required>
+        <input type="text" id="frontEmpId" placeholder="New Employee ID (e.g., EMP-103) *" required>
+        <input type="tel" id="frontEmpPhone" maxlength="10" pattern="[0-9]{10}" placeholder="10-Digit Mobile Number *" required>
+        <select id="frontEmpRole">
+          <option value="Sales Executive">Sales Executive</option>
+          <option value="Site Visit Officer">Site Visit Officer</option>
+          <option value="Telecaller">Telecaller</option>
+          <option value="Team Leader">Team Leader</option>
+        </select>
+        <input type="number" id="frontEmpSalary" placeholder="Monthly Salary (₹) e.g., 18000 *" required>
+        <input type="text" id="frontEmpPass" placeholder="Password Set Karein *" required>
+        <button type="submit" class="btn btn-gold">✅ CREATE EMPLOYEE & LOGIN NOW</button>
+      </form>
+
+      <!-- TAB D: SENIOR / HR LOGIN -->
+      <form id="formHr" style="display:none;" onsubmit="loginHr(event)">
+        <input type="text" id="hrIdInput" placeholder="Senior / HR ID (HR-ADMIN) *" required>
+        <input type="password" id="hrPassInput" placeholder="HR Password *" required>
+        <button type="submit" class="btn">OPEN HR & SENIOR CONTROL →</button>
+      </form>
+
+      <div class="demo-box">
+        <strong>Quick Test Logins (Click karein):</strong><br>
+        • <strong>Employee:</strong> <a href="#" onclick="fillEmp('EMP-101', '1234')">EMP-101 / 1234</a> (Rahul Sharma)<br>
+        • <strong>Senior / HR:</strong> <a href="#" onclick="fillHr('HR-ADMIN', 'keshavvi2026')">HR-ADMIN / keshavvi2026</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2. MAIN APP INTERFACE ================= -->
+  <div id="appView">
+    <header>
+      <div>
+        <strong style="font-family:'Georgia',serif; color:#c9a656; font-size:0.9rem;">KESHAVVI & A1 ESTATE</strong>
+        <div style="font-size:0.72rem;" id="headerUserText"></div>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="btn-sm" id="quickAddEmpHeaderBtn" style="background:#f5ebd6; color:#0a4932; display:none;" onclick="goToAddEmployee()">➕ Add Staff</button>
+        <button class="btn-sm" style="background:#c9a656; color:#0a4932;" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+
+      <!-- TAB 1: HR & EMPLOYEE MANAGEMENT SYSTEM (ADD / EDIT / SALARY / ATTENDANCE) -->
+      <div id="secHr" class="section">
+        <div class="stat-row" id="hrStats"></div>
+
+        <!-- ADD EMPLOYEE CARD -->
+        <div class="card" id="hrAddEmpCard">
+          <h3 style="color:#0a4932; margin-bottom:8px;">➕ Naya Employee Add Karein (Create Staff ID)</h3>
+          <form onsubmit="createEmployee(event)">
+            <input type="text" id="newEmpName" placeholder="Employee Poora Naam *" required>
+            <input type="text" id="newEmpId" placeholder="Employee ID (e.g., EMP-103) *" required>
+            <input type="tel" id="newEmpPhone" maxlength="10" pattern="[0-9]{10}" placeholder="Employee Mobile Number *" required>
+            <select id="newEmpRole">
+              <option value="Sales Executive">Sales Executive</option>
+              <option value="Site Visit Officer">Site Visit Officer</option>
+              <option value="Telecaller">Telecaller</option>
+              <option value="Team Leader">Team Leader</option>
+            </select>
+            <input type="number" id="newEmpSalary" placeholder="Monthly Basic Salary (₹) e.g. 18000 *" required>
+            <input type="text" id="newEmpPass" placeholder="Login Password set karein *" required>
+            <button type="submit" class="btn">ADD EMPLOYEE TO COMPANY</button>
+          </form>
+        </div>
+
+        <!-- STAFF DIRECTORY & SALARY -->
+        <div class="card">
+          <h3 style="color:#0a4932; margin-bottom:8px;">💼 Sabhi Employees ki List, Work & Salary</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID & Name</th>
+                  <th>Post & Mobile</th>
+                  <th>Calls / Deals</th>
+                  <th>Salary (₹)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="hrEmployeeTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ATTENDANCE & LOGIN LOGS -->
+        <div class="card">
+          <h3 style="color:#0a4932; margin-bottom:8px;">🕒 Live Attendance & Login History</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>User / ID</th>
+                  <th>Role</th>
+                  <th>Details</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EMPLOYEE WORK & CUSTOMER BAATCHIT -->
+      <div id="secWork" class="section">
+        <div class="card">
+          <h3 style="color:#0a4932; margin-bottom:6px;">📞 Customer Baatchit & Daily Work Entry</h3>
+          <p style="font-size:0.8rem; color:#555; margin-bottom:10px;">
+            Customer se hui baat, site visit, aur deal ka status darj karein:
+          </p>
+          <form onsubmit="saveCustomerWork(event)">
+            <input type="text" id="custName" placeholder="Customer ka Naam *" required>
+            <input type="tel" id="custPhone" maxlength="10" pattern="[0-9]{10}" placeholder="Customer Mobile Number *" required>
+            <select id="custProject">
+              <option value="Loharapur, Harhua, Varanasi (₹3000/sq.ft)">Loharapur, Harhua, Varanasi (₹3000/sq.ft)</option>
+              <option value="Darekhu, Rohaniya, Varanasi (₹4000/sq.ft)">Darekhu, Rohaniya, Varanasi (₹4000/sq.ft)</option>
+              <option value="Aashirwad Enclave, Vindhyachal (₹1600/sq.ft)">Aashirwad Enclave, Vindhyachal (₹1600/sq.ft)</option>
+              <option value="Ghatampur / Narayanpur, Mirzapur (₹1200/sq.ft)">Ghatampur / Narayanpur, Mirzapur (₹1200/sq.ft)</option>
+              <option value="New Jail Road, Lucknow (₹800/sq.ft)">New Jail Road, Lucknow (₹800/sq.ft)</option>
+            </select>
+            <select id="custStatus">
+              <option value="FOLLOW_UP">🟡 Follow-up / Baat Chal Rahi Hai</option>
+              <option value="SITE_VISIT">🔵 Site Visit Scheduled</option>
+              <option value="DEAL_CLOSED">🟢 Plot Booked / Deal Done</option>
+              <option value="NOT_INTERESTED">🔴 Not Interested</option>
+            </select>
+            <textarea id="custRemark" rows="2" placeholder="Customer se kya baat hui? (Remarks likhein)" required></textarea>
+            <button type="submit" class="btn">SAVE WORK & UPDATE SENIOR</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="color:#0a4932; margin-bottom:8px;">📋 Customer Interaction Log</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Customer</th>
+                  <th>Location</th>
+                  <th>Status & Baatchit</th>
+                  <th>Chat</th>
+                </tr>
+              </thead>
+              <tbody id="workLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ALL LOCATIONS & RATE LIST -->
+      <div id="secLocations" class="section active">
+        <div style="background:#8b1e1e; color:#fff; padding:10px; border-radius:10px; font-size:0.8rem; font-weight:bold; text-align:center; margin-bottom:12px; border:1px solid var(--gold);">
+          🎉 Mirzapur Plots Offer: 50% Downpayment par Registry + 2 Saal ki Aasan EMI!
+        </div>
+
+        <div class="city-chips">
+          <button class="chip active" onclick="filterCity('ALL', this)">All (12)</button>
+          <button class="chip" onclick="filterCity('Varanasi', this)">Varanasi</button>
+          <button class="chip" onclick="filterCity('Mirzapur', this)">Mirzapur</button>
+          <button class="chip" onclick="filterCity('Prayagraj', this)">Prayagraj</button>
+          <button class="chip" onclick="filterCity('Chandauli', this)">Chandauli</button>
+          <button class="chip" onclick="filterCity('Lucknow', this)">Lucknow</button>
+        </div>
+
+        <div id="propertiesList"></div>
+      </div>
+
+      <!-- TAB 4: PLOT RATE & EMI CALCULATOR -->
+      <div id="secCalc" class="section">
+        <div class="card">
+          <h3 style="color:#0a4932; margin-bottom:10px;">🧮 Plot Rate & 2-Year EMI Calculator</h3>
+          <select id="calcProject" onchange="calculatePlotPrice()">
+            <option value="3000">Loharapur, Harhua, Varanasi (₹3,000 / sq.ft)</option>
+            <option value="4000">Darekhu, Rohaniya / Gangapur, Varanasi (₹4,000 / sq.ft)</option>
+            <option value="1600">Aashirwad Enclave / Bhawanipur, Mirzapur (₹1,600 / sq.ft)</option>
+            <option value="1200">Ghatampur / Narayanpur, Mirzapur (₹1,200 / sq.ft)</option>
+            <option value="900">Chhitawanpur, Vindhyachal, Mirzapur (₹900 / sq.ft)</option>
+            <option value="249">Manda, Prayagraj (₹249 / sq.ft)</option>
+            <option value="1200">Bilari Deeh, Chandauli (₹1,200 / sq.ft)</option>
+            <option value="800">New Jail Road, Lucknow (₹800 / sq.ft)</option>
+          </select>
+          <input type="number" id="calcArea" value="1000" oninput="calculatePlotPrice()" placeholder="Plot Area (Sq. Ft.)">
+          <div style="background:#0a4932; color:#fff; padding:16px; border-radius:12px; margin-top:8px;">
+            <div style="font-size:0.8rem; color:#f5ebd6;">Total Plot Price:</div>
+            <div style="font-size:1.5rem; font-weight:bold; color:#c9a656;" id="totalPlotCost">₹30,00,000</div>
+            <hr style="border-color:#1e6b4e; margin:8px 0;">
+            <div style="font-size:0.82rem;">50% Downpayment (Registry): <strong id="downPaymentText" style="color:#c9a656;">₹15,00,000</strong></div>
+            <div style="font-size:0.82rem; margin-top:4px;">24 Months EMI: <strong id="monthlyEmiText" style="color:#c9a656;">₹62,500 / month</strong></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <div class="bottom-nav" id="bottomNavBar"></div>
+  </div>
+
+  <script>
+    const OWNER_WHATSAPP = "919999999999";
+
+    const defaultEmployees = [
+      { id: "EMP-101", name: "Rahul Sharma", phone: "9839000101", post: "Sales Executive", salary: 18000, pass: "1234", active: true },
+      { id: "EMP-102", name: "Priya Verma", phone: "9839000102", post: "Site Visit Officer", salary: 20000, pass: "1234", active: true }
+    ];
+
+    const defaultWorkLogs = [
+      {
+        empId: "EMP-101",
+        empName: "Rahul Sharma",
+        custName: "Amit Kumar",
+        custPhone: "9839123456",
+        project: "Loharapur, Harhua, Varanasi (₹3000/sq.ft)",
+        status: "SITE_VISIT",
+        remark: "1100 sq.ft plot dekhne ke liye kal 11 baje Harhua site par aayenge.",
+        time: "Today, 11:30 AM"
+      }
+    ];
+
+    const properties = [
+      { title: "Loharapur, Harhua, Varanasi", city: "Varanasi", rate: "₹3,000 - ₹3,200 / sq.ft", road: "30 Ft. Wide Road", vda: true, landmarks: "Ring Road (1 km), Harhua (2.5 km), Babatpur Airport (7 km), Ganjari Stadium (7 km)" },
+      { title: "Darekhu, Rohaniya, Varanasi", city: "Varanasi", rate: "₹4,000 / sq.ft", road: "30 Ft. & 25 Ft. Road", vda: true, landmarks: "GT Road (600 m), New Transport Nagar (1 km), Heritage Hospital (2 km), BHU (14 km)" },
+      { title: "Darekhu, Gangapur, Varanasi", city: "Varanasi", rate: "₹4,000 / sq.ft", road: "30 Ft. Wide Road", vda: true, landmarks: "Gangapur Market, Rohaniya GT Road, Varanasi" },
+      { title: "Randha, Bariyasanpur, Varanasi", city: "Varanasi", rate: "₹3,000 / sq.ft", road: "30 Ft. Wide Road", vda: false, landmarks: "Bariyasanpur, Ring Road Phase-2, Varanasi" },
+      { title: "Aashirwad Enclave - Amarawati, Vindhyachal, Mirzapur", city: "Mirzapur", rate: "₹1,600 / sq.ft", road: "110 Ft. Main Road & 30 Ft. Road", vda: false, landmarks: "Ring Road (300 m), Jila Hospital (1 km), Vindhyachal Mandir (2.5 km), Mirzapur City (7 km)" },
+      { title: "Bhawanipur (Ring Road), Vindhyachal, Mirzapur", city: "Mirzapur", rate: "₹1,600 / sq.ft", road: "20 Ft. Wide Road", vda: false, landmarks: "Vindhyachal Ring Road, Mirzapur" },
+      { title: "Ghatampur & Narayanpur, Mirzapur", city: "Mirzapur", rate: "₹1,200 / sq.ft", road: "20 Ft. Wide Road", vda: false, landmarks: "Narayanpur Junction & Varanasi-Mirzapur Highway" },
+      { title: "Parsiya & Chhitawanpur, Vindhyachal, Mirzapur", city: "Mirzapur", rate: "₹900 - ₹1,200 / sq.ft", road: "20 Ft. Wide Road", vda: false, landmarks: "Vindhyachal Dham Area, Mirzapur" },
+      { title: "Bhawa Bazar, Rajgarh, Mirzapur", city: "Mirzapur", rate: "₹499 / sq.ft (Coming Soon)", road: "30 Ft. Wide Road", vda: false, landmarks: "Bhawa Bazar, Rajgarh Main Road, Mirzapur" },
+      { title: "Manda, Prayagraj", city: "Prayagraj", rate: "₹249 / sq.ft", road: "30 Ft. Wide Road", vda: false, landmarks: "Manda Road, Prayagraj-Mirzapur Highway" },
+      { title: "Bilari Deeh, Chandauli", city: "Chandauli", rate: "₹1,200 / sq.ft", road: "30 Ft. Wide Road", vda: false, landmarks: "Chandauli District HQ & Highway" },
+      { title: "New Jail Road, Mamai-Mau, Gosai Ganj, Lucknow", city: "Lucknow", rate: "₹700 (One Time) | ₹800 (50% Reg + 2yr EMI) | ₹1000 (100% Return)", road: "25 & 30 Ft. Road", vda: false, landmarks: "New Jail Road, Mohanlalganj, Lucknow" }
+    ];
+
+    let employees = JSON.parse(localStorage.getItem("ke_hr_employees")) || defaultEmployees;
+    let workLogs = JSON.parse(localStorage.getItem("ke_hr_worklogs")) || defaultWorkLogs;
+    let attendanceLogs = JSON.parse(localStorage.getItem("ke_hr_attendance")) || [];
+    let currentSession = JSON.parse(localStorage.getItem("ke_hr_session")) || null;
+    let selectedCity = "ALL";
+
+    function saveStorage() {
+      localStorage.setItem("ke_hr_employees", JSON.stringify(employees));
+      localStorage.setItem("ke_hr_worklogs", JSON.stringify(workLogs));
+      localStorage.setItem("ke_hr_attendance", JSON.stringify(attendanceLogs));
+    }
+
+    function getNextEmpId() {
+      return "EMP-" + (101 + employees.length);
+    }
+
+    // LOGIN TABS SWITCHER (Client / Employee / Add Staff / Senior HR)
+    function switchLoginRole(role) {
+      ["tabClientBtn", "tabEmpBtn", "tabAddEmpBtn", "tabHrBtn"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+      ["formClient", "formEmployee", "formAddEmpFront", "formHr"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+      });
+
+      if (role === "CLIENT") {
+        document.getElementById("tabClientBtn").classList.add("active");
+        document.getElementById("formClient").style.display = "block";
+      } else if (role === "EMPLOYEE") {
+        document.getElementById("tabEmpBtn").classList.add("active");
+        document.getElementById("formEmployee").style.display = "block";
+      } else if (role === "ADD_EMP") {
+        document.getElementById("tabAddEmpBtn").classList.add("active");
+        document.getElementById("formAddEmpFront").style.display = "block";
+        document.getElementById("frontEmpId").value = getNextEmpId();
+      } else {
+        document.getElementById("tabHrBtn").classList.add("active");
+        document.getElementById("formHr").style.display = "block";
+      }
+    }
+
+    function toggleClientInput() {
+      const m = document.getElementById("cMethod").value;
+      document.getElementById("cPhone").style.display = m === "phone" ? "block" : "none";
+      document.getElementById("cEmail").style.display = m === "email" ? "block" : "none";
+      document.getElementById("cPhone").required = m === "phone";
+      document.getElementById("cEmail").required = m === "email";
+    }
+
+    function fillEmp(id, pass) {
+      switchLoginRole("EMPLOYEE");
+      document.getElementById("empIdInput").value = id;
+      document.getElementById("empPassInput").value = pass;
+    }
+
+    function fillHr(id, pass) {
+      switchLoginRole("HR");
+      document.getElementById("hrIdInput").value = id;
+      document.getElementById("hrPassInput").value = pass;
+    }
+
+    // 1. CLIENT LOGIN
+    function loginClient(e) {
+      e.preventDefault();
+      const name = document.getElementById("cName").value.trim();
+      const m = document.getElementById("cMethod").value;
+      const info = m === "phone" ? document.getElementById("cPhone").value.trim() : document.getElementById("cEmail").value.trim();
+
+      const user = { id: "CLIENT", name, role: "CLIENT", info };
+      recordAttendance(name, "CLIENT", info);
+      startSession(user);
+    }
+
+    // 2. EMPLOYEE LOGIN
+    function loginEmployee(e) {
+      e.preventDefault();
+      const id = document.getElementById("empIdInput").value.trim().toUpperCase();
+      const pass = document.getElementById("empPassInput").value.trim();
+
+      const emp = employees.find(x => x.id === id && x.pass === pass);
+      if (!emp) return alert("Galat Employee ID ya Password!");
+      if (!emp.active) return alert("Aapki Employee ID HR dwara suspend kar di gayi hai!");
+
+      const user = { id: emp.id, name: emp.name, role: "EMPLOYEE", info: emp.post };
+      recordAttendance(`${emp.name} (${emp.id})`, "EMPLOYEE", `Punch-In (${emp.post})`);
+      startSession(user);
+    }
+
+    // 3. FRONT SCREEN DIRECT REGISTER NEW EMPLOYEE
+    function registerEmployeeFront(e) {
+      e.preventDefault();
+      const id = document.getElementById("frontEmpId").value.trim().toUpperCase();
+      if (employees.some(x => x.id === id)) return alert("Yeh Employee ID pehle se bani hui hai!");
+
+      const newEmp = {
+        id,
+        name: document.getElementById("frontEmpName").value.trim(),
+        phone: document.getElementById("frontEmpPhone").value.trim(),
+        post: document.getElementById("frontEmpRole").value,
+        salary: Number(document.getElementById("frontEmpSalary").value),
+        pass: document.getElementById("frontEmpPass").value.trim(),
+        active: true
+      };
+
+      employees.push(newEmp);
+      saveStorage();
+
+      const user = { id: newEmp.id, name: newEmp.name, role: "EMPLOYEE", info: newEmp.post };
+      recordAttendance(`${newEmp.name} (${newEmp.id})`, "NEW EMPLOYEE", `Registered & Punch-In (${newEmp.post})`);
+      alert(`Badhai ho! Nayi Employee ID (${newEmp.id}) ban gayi hai.`);
+      startSession(user);
+    }
+
+    // 4. SENIOR / HR LOGIN
+    function loginHr(e) {
+      e.preventDefault();
+      const id = document.getElementById("hrIdInput").value.trim().toUpperCase();
+      const pass = document.getElementById("hrPassInput").value.trim();
+
+      if (id === "HR-ADMIN" && pass === "keshavvi2026") {
+        const user = { id: "HR-ADMIN", name: "Senior / HR Admin", role: "HR", info: "Full Control" };
+        recordAttendance("Senior / HR Admin", "HR / OWNER", "Admin Dashboard");
+        startSession(user);
+      } else {
+        alert("Galat HR ID ya Password!");
+      }
+    }
+
+    function recordAttendance(userName, role, info) {
+      attendanceLogs.unshift({
+        userName,
+        role,
+        info,
+        time: new Date().toLocaleString("en-IN")
+      });
+      saveStorage();
+    }
+
+    function startSession(user) {
+      currentSession = user;
+      localStorage.setItem("ke_hr_session", JSON.stringify(user));
+      initApp();
+    }
+
+    function logout() {
+      localStorage.removeItem("ke_hr_session");
+      location.reload();
+    }
+
+    function initApp() {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+      document.getElementById("headerUserText").innerHTML = `${currentSession.name} <span class="badge-role">${currentSession.role}</span>`;
+
+      const nav = document.getElementById("bottomNavBar");
+      const addHeaderBtn = document.getElementById("quickAddEmpHeaderBtn");
+
+      if (currentSession.role === "HR") {
+        addHeaderBtn.style.display = "inline-block";
+        document.getElementById("newEmpId").value = getNextEmpId();
+        nav.innerHTML = `
+          <button class="nav-btn active" onclick="openSection('secHr', this)"><span>➕</span><span>HR & Add Staff</span></button>
+          <button class="nav-btn" onclick="openSection('secWork', this)"><span>📞</span><span>Staff Work</span></button>
+          <button class="nav-btn" onclick="openSection('secLocations', this)"><span>🏘️</span><span>Locations</span></button>
+          <button class="nav-btn" onclick="openSection('secCalc', this)"><span>🧮</span><span>EMI Calc</span></button>
+        `;
+        openSection("secHr", nav.children[0]);
+      } else if (currentSession.role === "EMPLOYEE") {
+        addHeaderBtn.style.display = "none";
+        nav.innerHTML = `
+          <button class="nav-btn active" onclick="openSection('secWork', this)"><span>📞</span><span>My Work</span></button>
+          <button class="nav-btn" onclick="openSection('secLocations', this)"><span>🏘️</span><span>Locations</span></button>
+          <button class="nav-btn" onclick="openSection('secCalc', this)"><span>🧮</span><span>EMI Calc</span></button>
+        `;
+        openSection("secWork", nav.children[0]);
+      } else {
+        addHeaderBtn.style.display = "none";
+        nav.innerHTML = `
+          <button class="nav-btn active" onclick="openSection('secLocations', this)"><span>🏘️</span><span>Locations</span></button>
+          <button class="nav-btn" onclick="openSection('secCalc', this)"><span>🧮</span><span>Rate & EMI</span></button>
+        `;
+        openSection("secLocations", nav.children[0]);
+      }
+
+      renderProperties();
+      renderWorkLogs();
+      renderHrDashboard();
+      calculatePlotPrice();
+    }
+
+    function goToAddEmployee() {
+      openSection("secHr", document.getElementById("bottomNavBar").children[0]);
+      document.getElementById("hrAddEmpCard").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("newEmpName").focus();
+    }
+
+    function openSection(secId, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(secId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function saveCustomerWork(e) {
+      e.preventDefault();
+      const log = {
+        empId: currentSession.id,
+        empName: currentSession.name,
+        custName: document.getElementById("custName").value.trim(),
+        custPhone: document.getElementById("custPhone").value.trim(),
+        project: document.getElementById("custProject").value,
+        status: document.getElementById("custStatus").value,
+        remark: document.getElementById("custRemark").value.trim(),
+        time: new Date().toLocaleString("en-IN")
+      };
+      workLogs.unshift(log);
+      saveStorage();
+      e.target.reset();
+      renderWorkLogs();
+      renderHrDashboard();
+      alert("Customer baatchit save ho gayi hai aur Senior ko update mil gaya hai!");
+    }
+
+    function renderWorkLogs() {
+      const tbody = document.getElementById("workLogTable");
+      const list = currentSession.role === "EMPLOYEE"
+        ? workLogs.filter(w => w.empId === currentSession.id)
+        : workLogs;
+
+      tbody.innerHTML = list.map(w => {
+        let cls = w.status === "DEAL_CLOSED" ? "st-deal" : (w.status === "SITE_VISIT" ? "st-visit" : "st-follow");
+        return `
+          <tr>
+            <td><strong>${w.empName}</strong><br><small>${w.empId}</small></td>
+            <td><strong>${w.custName}</strong><br>${w.custPhone}</td>
+            <td>${w.project}</td>
+            <td><span class="status-pill ${cls}">${w.status}</span><br><small>${w.remark}</small></td>
+            <td>
+              <button class="btn-sm" style="background:#25D366; color:#fff;" onclick="chatCustomer('${w.custPhone}', '${w.custName}', '${w.project}')">WhatsApp</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function chatCustomer(phone, cname, proj) {
+      const msg = encodeURIComponent(`Namaste ${cname} ji, main Keshavvi & A1 Estate se ${currentSession.name} baat kar raha hoon. Aapki "${proj}" plot enquiry ke sambandh mein message kiya hai.`);
+      window.open(`https://wa.me/91${phone}?text=${msg}`, "_blank");
+    }
+
+    // HR ADD / EDIT / DELETE EMPLOYEE FUNCTIONS
+    function createEmployee(e) {
+      e.preventDefault();
+      const id = document.getElementById("newEmpId").value.trim().toUpperCase();
+      if (employees.some(x => x.id === id)) return alert("Yeh Employee ID pehle se maujood hai!");
+
+      employees.push({
+        id,
+        name: document.getElementById("newEmpName").value.trim(),
+        phone: document.getElementById("newEmpPhone").value.trim(),
+        post: document.getElementById("newEmpRole").value,
+        salary: Number(document.getElementById("newEmpSalary").value),
+        pass: document.getElementById("newEmpPass").value.trim(),
+        active: true
+      });
+      saveStorage();
+      e.target.reset();
+      document.getElementById("newEmpId").value = getNextEmpId();
+      renderHrDashboard();
+      alert(`Naya Employee (${id}) add ho gaya hai!`);
+    }
+
+    function editEmpSalary(empId) {
+      const emp = employees.find(x => x.id === empId);
+      if (!emp) return;
+      const newSal = prompt(`${emp.name} (${emp.id}) ki nayi Monthly Salary (₹) darj karein:`, emp.salary);
+      if (newSal !== null && !isNaN(Number(newSal)) && Number(newSal) > 0) {
+        emp.salary = Number(newSal);
+        saveStorage();
+        renderHrDashboard();
+      }
+    }
+
+    function toggleEmpStatus(empId) {
+      const emp = employees.find(x => x.id === empId);
+      if (emp) {
+        emp.active = !emp.active;
+        saveStorage();
+        renderHrDashboard();
+      }
+    }
+
+    function renderHrDashboard() {
+      if (currentSession.role !== "HR") return;
+
+      const totalCalls = workLogs.length;
+      const totalDeals = workLogs.filter(w => w.status === "DEAL_CLOSED").length;
+      const totalSalary = employees.reduce((sum, e) => sum + (e.active ? e.salary : 0), 0);
+
+      document.getElementById("hrStats").innerHTML = `
+        <div class="stat-card"><h4>${employees.length}</h4><span>Total Staff</span></div>
+        <div class="stat-card"><h4>${totalCalls}</h4><span>Customer Calls</span></div>
+        <div class="stat-card"><h4>${totalDeals}</h4><span>Deals Closed</span></div>
+        <div class="stat-card"><h4>₹${totalSalary.toLocaleString("en-IN")}</h4><span>Monthly Payroll</span></div>
+      `;
+
+      document.getElementById("hrEmployeeTable").innerHTML = employees.map(emp => {
+        const empCalls = workLogs.filter(w => w.empId === emp.id).length;
+        const empDeals = workLogs.filter(w => w.empId === emp.id && w.status === "DEAL_CLOSED").length;
+        return `
+          <tr>
+            <td><strong>${emp.id}</strong><br>${emp.name}<br><small>Pass: ${emp.pass}</small></td>
+            <td>${emp.post}<br><small>${emp.phone}</small></td>
+            <td>Calls: <strong>${empCalls}</strong><br>Deals: <strong>${empDeals}</strong></td>
+            <td>
+              ₹${emp.salary.toLocaleString("en-IN")}<br>
+              <button class="btn-sm" style="background:#f5ebd6; color:#0a4932; margin-top:3px;" onclick="editEmpSalary('${emp.id}')">Edit Salary</button>
+            </td>
+            <td>
+              <button class="btn-sm" style="background:${emp.active ? '#166534' : '#991b1b'}; color:#fff;" onclick="toggleEmpStatus('${emp.id}')">
+                ${emp.active ? 'Active' : 'Suspended'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("attendanceTable").innerHTML = attendanceLogs.map(a => `
+        <tr>
+          <td><strong>${a.userName}</strong></td>
+          <td>${a.role}</td>
+          <td>${a.info}</td>
+          <td>${a.time}</td>
+        </tr>
+      `).join("");
+    }
+
+    function filterCity(city, btn) {
+      selectedCity = city;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderProperties();
+    }
+
+    function renderProperties() {
+      const list = selectedCity === "ALL" ? properties : properties.filter(p => p.city === selectedCity);
+      document.getElementById("propertiesList").innerHTML = list.map(p => `
+        <div class="card">
+          <div>
+            <span class="badge">📍 ${p.city}</span>
+            <span class="badge">🛣️ ${p.road}</span>
+            ${p.vda ? '<span class="badge" style="background:#dcfce7; color:#166534;">✔ VDA APPROVED</span>' : ''}
+          </div>
+          <h3 style="color:#0a4932; margin-top:6px;">${p.title}</h3>
+          <div class="price">${p.rate}</div>
+          <p style="font-size:0.82rem; color:#444; margin-bottom:10px;"><strong>Nearby:</strong> ${p.landmarks}</p>
+          <button class="btn-sm" style="background:#25D366; color:#fff; width:100%;" onclick="window.open('https://wa.me/${OWNER_WHATSAPP}?text=' + encodeURIComponent('Enquiry for: ${p.title}'), '_blank')">
+            💬 WhatsApp Enquiry
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function calculatePlotPrice() {
+      const rate = Number(document.getElementById("calcProject").value);
+      const area = Number(document.getElementById("calcArea").value);
+      const total = rate * area;
+      document.getElementById("totalPlotCost").innerText = "₹" + Math.round(total).toLocaleString("en-IN");
+      document.getElementById("downPaymentText").innerText = "₹" + Math.round(total / 2).toLocaleString("en-IN");
+      document.getElementById("monthlyEmiText").innerText = "₹" + Math.round((total / 2) / 24).toLocaleString("en-IN") + " / month";
+    }
+
+    if (currentSession) initApp();
+  </script>
+</body>
+</html>
